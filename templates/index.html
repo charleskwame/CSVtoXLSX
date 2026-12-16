@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Convert CSV files to XLSX while preserving long numbers as text." />
+    <title>CSV to XLSX · Long numbers stay text</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link rel="stylesheet" href="../static/style.css" />
+  </head>
+  <body data-max-upload-bytes="{{ max_upload_bytes }}" data-max-upload-mb="{{ max_upload_mb }}">
+    <main class="shell">
+      <header class="hero">
+        <div class="brand" aria-label="CSV to XLSX">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 4.5h9.2L25 11.3v14.2A2 2 0 0 1 23 27.5H9a2 2 0 0 1-2-2v-19a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M18 4.5v7h7" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="m11.5 17.5 2.4 2.4 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand-name">CSV <span aria-hidden="true">→</span> XLSX</span>
+        </div>
+      </header>
+
+      <section class="converter-card" aria-labelledby="converter-title">
+        <div class="card-heading">
+          <div>
+            <h2 id="converter-title">Convert a CSV</h2>
+            <p class="card-subtitle">Streaming conversion keeps memory use low.</p>
+          </div>
+          <span class="limit-pill">Max {{ max_upload_mb }} MB</span>
+        </div>
+
+        <form id="convert-form" action="{{ url_for('convert') }}" method="post" enctype="multipart/form-data" novalidate>
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-controls="file-input" aria-label="Choose a CSV file or drop one here">
+            <input id="file-input" name="file" type="file" accept=".csv,text/csv" hidden />
+            <span class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 16V5m0 0L8 9m4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M5 15.5v1.7A2.8 2.8 0 0 0 7.8 20h8.4a2.8 2.8 0 0 0 2.8-2.8v-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <p class="drop-title">Drop your CSV here</p>
+            <p class="drop-sub">or <span class="browse-link">browse files</span></p>
+            <p class="drop-hint">CSV only · up to {{ max_upload_mb }} MB</p>
+          </div>
+
+          <div id="file-card" class="file-card" hidden>
+            <span class="file-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7 3.5h6.4L18 8.1v11.4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-14A1.5 1.5 0 0 1 7.5 4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                <path d="M13 3.5V8h4.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div class="file-meta">
+              <p id="file-name" class="file-name"></p>
+              <p id="file-size" class="file-size"></p>
+            </div>
+            <button type="button" id="remove-file" class="icon-button" aria-label="Remove selected file">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <label class="option-row" for="first-row-header">
+            <input type="hidden" name="first_row_as_header" value="0" /> <input type="checkbox" id="first-row-header" name="first_row_as_header" value="1" checked />
+            <span class="option-copy">
+              <strong>First row is a header</strong>
+              <small>Written as text and repeated if the data spans multiple sheets.</small>
+            </span>
+          </label>
+
+          <button type="submit" id="convert-button" class="primary-button" disabled>
+            <span class="button-label">Convert to XLSX</span>
+          </button>
+        </form>
+
+        <div id="progress-panel" class="progress-panel" hidden role="status" aria-live="polite">
+          <div class="progress-copy">
+            <span id="progress-label">Uploading…</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div id="progress-bar" class="progress-track" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="message" class="message" role="alert" hidden></div>
+      </section>
+
+      <footer class="footer">
+        <p>Runs on PythonAnywhere · Built with Flask and XlsxWriter</p>
+      </footer>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </body>
+</html>
